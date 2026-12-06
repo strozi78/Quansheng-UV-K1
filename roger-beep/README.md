@@ -1,4 +1,4 @@
-# Roger Beep 1.1
+# Roger Beep 1.2
 
 Aplikacija za Quansheng UV-K1 z **F4HWN v7.0.0 Fusion** po spustu PTT odda
 izbrani Roger beep na istem FM kanalu. Deluje med odprto aplikacijo. Po
@@ -28,9 +28,9 @@ mikrofonske amplitude. Merilnik se med delovanjem osveži vsakih 50 ms.
 | 3 Apollo | 2475 | 85 |
 | 4 Classic | 1540 → 1310 | 80 → 80 |
 | 5 Drop | 1200 → 800 | 65 → 85 |
-| 6 Step | 700 → 880 → 1050 | 55 → 55 → 75 |
-| 7 Fall | 1320 → 990 → 660 | 55 → 55 → 75 |
-| 8 Fifth | 700 → 1050 | 65 → 80 |
+| 6 Fifth | 700 → 1050 | 65 → 80 |
+| 7 Step | 700 → 880 → 1050 | 55 → 55 → 75 |
+| 8 Fall | 1320 → 990 → 660 | 55 → 55 → 75 |
 | 9 Chime | 880 → 1109 → 1319 | 55 → 55 → 75 |
 
 Med zaporednimi toni je 12 ms premora. **Apollo** uporablja frekvenco
@@ -49,5 +49,5 @@ Aplikacija uporablja izbrani FM VFO, nastavljeno oddajno moč, oddajne kode
 in omejitve API-ja za oddajo. Pri sprejemu zvočnik odpira zaznava nosilca.
 Po 60 sekundah neprekinjenega govora prekine oddajo brez zaključnega tona.
 Predposlušanje in oddaja vseh devetih vzorcev, oba merilnika, prenos
-izbire iz 1.0 in blokade oddaje so bili preverjeni s simuliranim API-jem. Preizkus na fizičnem UV-K1 še ni
+izbire iz 1.0 in 1.1 ter blokade oddaje so bili preverjeni s simuliranim API-jem. Preizkus na fizičnem UV-K1 še ni
 opravljen.

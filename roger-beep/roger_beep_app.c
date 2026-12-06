@@ -18,7 +18,8 @@ enum {
     METER_ROW = 5,
     METER_SEGMENTS = 13,
     METER_INTERVAL_MS = 50,
-    PRESET_CONFIG_TAG = 0x52,
+    PRESET_CONFIG_V11_TAG = 0x52,
+    PRESET_CONFIG_TAG = 0x53,
 };
 
 typedef struct {
@@ -38,9 +39,9 @@ static const preset_t presets[] = {
     {"3 Apollo",   1, {{2475, 85}}},
     {"4 Classic",  2, {{1540, 80}, {1310, 80}}},
     {"5 Drop",     2, {{1200, 65}, {800, 85}}},
-    {"6 Step",     3, {{700, 55}, {880, 55}, {1050, 75}}},
-    {"7 Fall",     3, {{1320, 55}, {990, 55}, {660, 75}}},
-    {"8 Fifth",    2, {{700, 65}, {1050, 80}}},
+    {"6 Fifth",    2, {{700, 65}, {1050, 80}}},
+    {"7 Step",     3, {{700, 55}, {880, 55}, {1050, 75}}},
+    {"8 Fall",     3, {{1320, 55}, {990, 55}, {660, 75}}},
     {"9 Chime",    3, {{880, 55}, {1109, 55}, {1319, 75}}},
 };
 
@@ -48,13 +49,16 @@ enum { PRESET_COUNT = sizeof(presets) / sizeof(presets[0]) };
 
 static uint8_t load_preset(const app_api_t *api)
 {
-    static const uint8_t previous_positions[] = {0, 2, 3, 7, 8};
+    static const uint8_t v10_positions[] = {0, 2, 3, 5, 8};
+    static const uint8_t v11_positions[] = {0, 1, 2, 3, 4, 6, 7, 5, 8};
     uint8_t config[2] = {0xFF, 0xFF};
     api->cfg_load(config, sizeof(config));
 
     if (config[1] == PRESET_CONFIG_TAG)
         return config[0] < PRESET_COUNT ? config[0] : 0;
-    return config[0] < sizeof(previous_positions) ? previous_positions[config[0]] : 0;
+    if (config[1] == PRESET_CONFIG_V11_TAG)
+        return config[0] < sizeof(v11_positions) ? v11_positions[config[0]] : 0;
+    return config[0] < sizeof(v10_positions) ? v10_positions[config[0]] : 0;
 }
 
 static uint8_t mic_level(const app_api_t *api)

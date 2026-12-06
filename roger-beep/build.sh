@@ -26,5 +26,5 @@ else
 fi
 
 python3 "$root/../sdk/pack_app.py" "$temp/app.bin" "$temp/RogerBeep.app" \
-    --name "Roger Beep" --ver 1.1 --api-min 4 --vma "$vma" --require beam2
+    --name "Roger Beep" --ver 1.2 --api-min 4 --vma "$vma" --require beam2
 cp "$temp/RogerBeep.app" "$out"

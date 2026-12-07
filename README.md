@@ -1,4 +1,4 @@
-# Scrambler za F4HWN v7.0.0 Fusion
+# Scrambler 1.1 za F4HWN v7.0.0 Fusion
 
 Samostojna aplikacija v C za **Quansheng UV-K1**. Zvočno inverzijo nastavi na
 **OFF** ali na eno od **63 frekvenc od 1000 do 4100 Hz** v korakih po **50 Hz**.
@@ -21,6 +21,9 @@ Vsak zagon, tudi po samodejnem nadaljevanju izklopljene postaje, začne na OFF.
   prekine oddajo po največ 60 sekundah. Za ponovni začetek spusti tipko.
 - **EXIT** zapre aplikacijo. Fusion obnovi običajni radijski način in izklopi
   inverzijo.
+
+Pri sprejemu vrstica prikazuje **S-meter** (S0–S9+40), med oddajo pa
+**MIC**, merilnik mikrofonske amplitude. Merilnik se osvežuje vsakih 50 ms.
 
 Aplikacija uporablja izbrani FM VFO oziroma pomnilniški kanal. Pri sprejemu
 odpira zvočnik na podlagi zaznave nosilca (squelch). Sprejemno filtriranje
@@ -49,5 +52,5 @@ in naslov prekrivnega pomnilnika `0x20000280`.
 
 Preizkus z nadomestnim API-jem je preveril vseh 63 nastavitev, OFF, prehod
 čez mejo območja, uporabo PTT ter zavrnitev oddaje pri blokadi in zunaj
-načina FM. Preizkus na fizičnem UV-K1 in medsebojna združljivost z IJV
+načina FM ter preklop med merilnikoma. Preizkus na fizičnem UV-K1 in medsebojna združljivost z IJV
 še nista potrjena.

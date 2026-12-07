@@ -26,5 +26,5 @@ else
 fi
 
 python3 "$root/sdk/pack_app.py" "$temp/app.bin" "$temp/Scrambler.app" \
-    --name Scrambler --ver 1.0 --api-min 4 --vma "$vma" --require beam2
+    --name Scrambler --ver 1.1 --api-min 4 --vma "$vma" --require beam2
 cp "$temp/Scrambler.app" "$out"

@@ -4,6 +4,7 @@
 enum {
     REG_RX_STATUS = 0x0C,
     REG_DSP_ENABLE = 0x31,
+    REG_MIC_AMPLITUDE = 0x64,
     REG_SCRAMBLE_FREQ = 0x71,
     RX_SQUELCH_OPEN = 1u << 1,
     DSP_SCRAMBLE_ENABLE = 1u << 1,
@@ -14,6 +15,9 @@ enum {
     LAST_STEP = 1 + (MAX_HZ - MIN_HZ) / STEP_HZ,
     PTT_DEBOUNCE_MS = 60,
     TX_LIMIT_MS = 60000,
+    METER_ROW = 5,
+    METER_SEGMENTS = 13,
+    METER_INTERVAL_MS = 50,
 };
 
 static void set_scrambler(const app_api_t *api, uint16_t hz, uint16_t original_word)
@@ -30,7 +34,72 @@ static void set_scrambler(const app_api_t *api, uint16_t hz, uint16_t original_w
     }
 }
 
-static void draw(const app_api_t *api, uint16_t hz, const char *status)
+static uint8_t mic_level(const app_api_t *api)
+{
+    // Use the firmware's REG_64 microphone amplitude and logarithmic scaling.
+    static const uint8_t segments[] = {0, 0, 0, 1, 1, 2, 3, 4, 5, 6, 8, 9, 11, 13, 13, 13};
+    const uint16_t amplitude = api->bk_read(REG_MIC_AMPLITUDE);
+    uint32_t level = amplitude > 18 ? (uint32_t)(amplitude - 18) * 16u : 0;
+    if (level > 32768u)
+        level = 32768u;
+    ++level;
+
+    uint8_t exponent = 0;
+    while ((level >>= 1) != 0)
+        ++exponent;
+    return segments[exponent];
+}
+
+static void draw_meter(const app_api_t *api, const char *status, bool tx, uint8_t *mic_peak)
+{
+    uint8_t *row = api->fb[METER_ROW];
+    for (unsigned x = 0; x < 128; ++x)
+        row[x] = 0;
+
+    if (status) {
+        api->print_normal(status, 0, 127, METER_ROW);
+        return;
+    }
+
+    char label[7];
+    label[0] = 'S';
+    label[1] = '0';
+    label[2] = '\0';
+    uint8_t segments = 0;
+    if (tx) {
+        const uint8_t level = mic_level(api);
+        if (level >= *mic_peak)
+            *mic_peak = level;
+        else
+            --*mic_peak;
+        segments = *mic_peak;
+        api->print_normal("MIC", 2, 0, METER_ROW);
+    } else {
+        const int16_t dbm = api->rssi_dbm();
+        if (dbm >= -93) {
+            uint8_t over = dbm > -53 ? 40 : dbm + 93;
+            label[1] = '9';
+            if (over) {
+                label[2] = '+';
+                *api->append_u32(label + 3, over) = '\0';
+            }
+            segments = 9u + (uint8_t)api->uidivmod(over, 10);
+        } else if (dbm >= -141) {
+            segments = api->uidivmod((uint32_t)(dbm + 147), 6);
+            label[1] += segments;
+        }
+        api->print_normal(label, 2, 0, METER_ROW);
+    }
+
+    for (uint8_t n = 0; n < METER_SEGMENTS; ++n) {
+        unsigned x = 44u + 6u * n;
+        for (unsigned column = 0; column < 4; ++column)
+            row[x + column] = n < segments ? 0x7Eu : 0x40u;
+    }
+}
+
+static void draw(const app_api_t *api, uint16_t hz, const char *status,
+                 bool transmitting, uint8_t *mic_peak)
 {
     char label[8] = {'O', 'F', 'F', '\0'};
     if (hz) {
@@ -47,7 +116,7 @@ static void draw(const app_api_t *api, uint16_t hz, const char *status)
     api->print_bold("Scrambler", 0, 127, 0);
     api->draw_frequency(api->rx_freq(), 16, 1);
     api->print_string(label, 0, 127, 3, 8);
-    api->print_normal(status, 0, 127, 5);
+    draw_meter(api, status, transmitting, mic_peak);
     api->print_normal("F: OFF   EXIT: Back", 0, 127, 6);
     // Avoid the serial viewer path, which can block PTT polling.
     for (unsigned page = 0; page <= 7; ++page)
@@ -68,12 +137,14 @@ void app_main(const app_api_t *api)
     uint32_t press_time = 0;
     uint32_t repeat_time = 0;
     uint32_t tx_start = 0;
+    uint32_t meter_time = 0;
+    uint8_t mic_peak = 0;
     uint32_t battery_time = api->ticks_ms();
     bool ptt_armed = false;
     bool ptt_handled = false;
     bool transmitting = false;
     bool speaker = false;
-    const char *status = is_fm ? "RX" : "Select FM on VFO";
+    const char *status = is_fm ? NULL : "Select FM on VFO";
     bool redraw = true;
 
     api->backlight_on();
@@ -93,7 +164,8 @@ void app_main(const app_api_t *api)
             api->set_af(APP_AF_FM);
             set_scrambler(api, hz, original_word);
             transmitting = false;
-            status = released ? "RX" : "TX timeout";
+            status = released ? NULL : "TX timeout";
+            mic_peak = 0;
             redraw = true;
         }
 
@@ -107,7 +179,7 @@ void app_main(const app_api_t *api)
             if (key == APP_KEY_INVALID)
                 ptt_armed = true;
             if (previous_key == APP_KEY_PTT && is_fm) {
-                status = "RX";
+                status = NULL;
                 redraw = true;
             }
             ptt_handled = false;
@@ -131,12 +203,12 @@ void app_main(const app_api_t *api)
                         api->tx_mute(false);
                         tx_start = api->ticks_ms();
                         transmitting = true;
-                        status = "TX";
+                        status = NULL;
                     } else {
                         api->tx_end();
                         api->set_af(APP_AF_FM);
                         set_scrambler(api, hz, original_word);
-                        status = "RX";
+                        status = NULL;
                     }
                 }
                 redraw = true;
@@ -176,8 +248,13 @@ void app_main(const app_api_t *api)
             battery_time = now;
         }
         if (redraw) {
-            draw(api, hz, status);
+            draw(api, hz, status, transmitting, &mic_peak);
             redraw = false;
+            meter_time = api->ticks_ms();
+        } else if (!status && now - meter_time >= METER_INTERVAL_MS) {
+            draw_meter(api, NULL, transmitting, &mic_peak);
+            api->blit_page(METER_ROW + 1);
+            meter_time = now;
         }
         previous_key = key;
         api->backlight_update();

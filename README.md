@@ -8,6 +8,7 @@ Overlay apps for the Quansheng UV-K1 running **F4HWN v7.0.0 Fusion**.
 | --- | --- | --- |
 | [F4HWN Scrambler](F4HWN-scrambler/) | Adjustable voice inversion, RX S-meter and TX microphone meter | [Scrambler.app](F4HWN-scrambler/Scrambler.app?raw=true) |
 | [F4HWN Roger Beep](F4HWN-roger-beep/) | Nine end-of-transmission tones, speaker preview, RX S-meter and TX microphone meter | [RogerBeep.app](F4HWN-roger-beep/RogerBeep.app?raw=true) |
+| [CB Radio](CB-Radio/) | CB reception and scanning in FM, AM and USB, with direct access to CH 9 | [CBRadio.app](CB-Radio/CBRadio.app?raw=true) |
 
 ### Install and run
 
@@ -22,9 +23,10 @@ Install Python 3 and either the ARM GNU Toolchain (`arm-none-eabi-gcc` and `arm-
 ```bash
 ./F4HWN-scrambler/build.sh
 ./F4HWN-roger-beep/build.sh
+./CB-Radio/build.sh
 ```
 
-Each script writes the `.app` file to its own app folder. Both apps use overlay ABI 1, API level 4 and BEAM2. Software checks have passed. Testing on a physical UV-K1 is still pending.
+Each script writes the `.app` file to its own app folder. The apps target overlay ABI 1 and API level 4. Scrambler and Roger Beep also require BEAM2. Software checks have passed. Testing on a physical UV-K1 is still pending.
 
 ### License and credits
 
@@ -36,6 +38,7 @@ The repository includes the [Apache License 2.0](LICENSE). The shared SDK header
 | --- | --- | --- |
 | [F4HWN Scrambler](F4HWN-scrambler/) | Nastavljiva zvočna inverzija, S-meter pri sprejemu in merilnik mikrofona pri oddaji | [Scrambler.app](F4HWN-scrambler/Scrambler.app?raw=true) |
 | [F4HWN Roger Beep](F4HWN-roger-beep/) | Devet zaključnih tonov, predposlušanje, S-meter pri sprejemu in merilnik mikrofona pri oddaji | [RogerBeep.app](F4HWN-roger-beep/RogerBeep.app?raw=true) |
+| [CB Radio](CB-Radio/) | Sprejem in skeniranje CB v FM, AM in USB ter hitri dostop do CH 9 | [CBRadio.app](CB-Radio/CBRadio.app?raw=true) |
 
 ### Namestitev in zagon
 
@@ -50,9 +53,10 @@ Namesti Python 3 in ARM GNU Toolchain (`arm-none-eabi-gcc` in `arm-none-eabi-obj
 ```bash
 ./F4HWN-scrambler/build.sh
 ./F4HWN-roger-beep/build.sh
+./CB-Radio/build.sh
 ```
 
-Vsaka skripta ustvari datoteko `.app` v mapi ustrezne aplikacije. Obe uporabljata overlay ABI 1, API 4 in BEAM2. Programski preizkusi so uspešno opravljeni. Preizkus na fizičnem UV-K1 še ni opravljen.
+Vsaka skripta ustvari datoteko `.app` v mapi ustrezne aplikacije. Aplikacije uporabljajo overlay ABI 1 in API 4. Scrambler in Roger Beep potrebujeta tudi BEAM2. Programski preizkusi so uspešno opravljeni. Preizkus na fizičnem UV-K1 še ni opravljen.
 
 ### Licenca in zasluge
 

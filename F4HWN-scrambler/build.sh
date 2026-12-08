@@ -9,22 +9,22 @@ vma=0x20000280
 
 flags=(-mcpu=cortex-m0plus -mthumb -Os -std=c11 -ffreestanding
        -fno-builtin -fno-common -fno-unwind-tables -fno-asynchronous-unwind-tables
-       -Wall -Wextra -Werror -I "$root/sdk")
+       -Wall -Wextra -Werror -I "$root/../sdk")
 
 if command -v arm-none-eabi-gcc >/dev/null && command -v arm-none-eabi-objcopy >/dev/null; then
     arm-none-eabi-gcc "${flags[@]}" -ffunction-sections -fdata-sections -nostdlib \
-        -T "$root/app.ld" -Wl,--defsym,APP_VMA="$vma",--gc-sections,--build-id=none \
+        -T "$root/../sdk/app.ld" -Wl,--defsym,APP_VMA="$vma",--gc-sections,--build-id=none \
         "$root/scrambler_app.c" -lgcc -o "$temp/app.elf"
     arm-none-eabi-objcopy -O binary "$temp/app.elf" "$temp/app.bin"
 else
     clang --target=arm-none-eabi "${flags[@]}" -fropi \
         -S "$root/scrambler_app.c" -o "$temp/app.s"
-    python3 "$root/flat_thumb.py" asm "$temp/app.s" "$temp/flat.s"
+    python3 "$root/../sdk/flat_thumb.py" asm "$temp/app.s" "$temp/flat.s"
     clang --target=arm-none-eabi -mcpu=cortex-m0plus -mthumb \
         -c "$temp/flat.s" -o "$temp/app.o"
-    python3 "$root/flat_thumb.py" bin "$temp/app.o" "$temp/app.bin"
+    python3 "$root/../sdk/flat_thumb.py" bin "$temp/app.o" "$temp/app.bin"
 fi
 
-python3 "$root/sdk/pack_app.py" "$temp/app.bin" "$temp/Scrambler.app" \
+python3 "$root/../sdk/pack_app.py" "$temp/app.bin" "$temp/Scrambler.app" \
     --name Scrambler --ver 1.1 --api-min 4 --vma "$vma" --require beam2
 cp "$temp/Scrambler.app" "$out"

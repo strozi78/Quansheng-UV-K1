@@ -1,4 +1,4 @@
-/* Scrambler overlay app: code, constants, data and BSS share the 4 KiB workspace. */
+/* F4HWN overlay app: code, constants, data and BSS share the 4 KiB workspace. */
 APP_VMA    = DEFINED(APP_VMA) ? APP_VMA : 0x20000280;
 APP_LENGTH = 0x1000;
 
@@ -24,7 +24,7 @@ SECTIONS {
 
     __app_end = .;
     ASSERT(__app_end <= APP_VMA + APP_LENGTH,
-           "Scrambler overlay app overflows the 4 KiB overlay")
+           "F4HWN overlay app overflows the 4 KiB overlay")
 
     /DISCARD/ : { *(.ARM.exidx*) *(.ARM.extab*) *(.eh_frame*) *(.comment) *(.note.*) }
 }

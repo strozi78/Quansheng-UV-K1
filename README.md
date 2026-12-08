@@ -1,56 +1,59 @@
-# Scrambler 1.1 za F4HWN v7.0.0 Fusion
+# Quansheng UV-K1
 
-Samostojna aplikacija v C za **Quansheng UV-K1**. Zvočno inverzijo nastavi na
-**OFF** ali na eno od **63 frekvenc od 1000 do 4100 Hz** v korakih po **50 Hz**.
-Vsak zagon, tudi po samodejnem nadaljevanju izklopljene postaje, začne na OFF.
+Overlay apps for the Quansheng UV-K1 running **F4HWN v7.0.0 Fusion**.
 
-## Namestitev
+## English
 
-1. Prenesi datoteko [Scrambler.app](Scrambler.app).
-2. Postajo z nameščenim **F4HWN v7.0.0 Fusion** priklopi v običajnem načinu
-   delovanja. V [UV Studio](https://armel.github.io/uvstudio/#apps) odpri
-   **Apps** in namesti lokalno datoteko `Scrambler.app`.
-3. Na postaji izberi FM-kanal ali VFO. Pritisni **F + 7**, izberi
-   **Scrambler** in pritisni **MENU**.
+| App | Features | Download |
+| --- | --- | --- |
+| [F4HWN Scrambler](F4HWN-scrambler/) | Adjustable voice inversion, RX S-meter and TX microphone meter | [Scrambler.app](F4HWN-scrambler/Scrambler.app?raw=true) |
+| [F4HWN Roger Beep](F4HWN-roger-beep/) | Nine end-of-transmission tones, speaker preview, RX S-meter and TX microphone meter | [RogerBeep.app](F4HWN-roger-beep/RogerBeep.app?raw=true) |
 
-## Uporaba
+### Install and run
 
-- **Levo/desno** spremeni nastavitev. Pridržanje tipke pohitri premikanje.
-- **F** preklopi na OFF. V načinu OFF sta sprejem in oddaja brez inverzije.
-- **PTT** oddaja na izbranem FM-kanalu ali VFO-ju med držanjem tipke. Aplikacija
-  prekine oddajo po največ 60 sekundah. Za ponovni začetek spusti tipko.
-- **EXIT** zapre aplikacijo. Fusion obnovi običajni radijski način in izklopi
-  inverzijo.
+1. Download the `.app` file from the table.
+2. Connect the radio in normal operating mode and open [UV Studio → Apps](https://armel.github.io/uvstudio/#apps). Install the file as a local overlay app.
+3. On the radio, select an FM channel or VFO, press **F + 7**, choose the app and press **MENU**.
 
-Pri sprejemu vrstica prikazuje **S-meter** (S0–S9+40), med oddajo pa
-**MIC**, merilnik mikrofonske amplitude. Merilnik se osvežuje vsakih 50 ms.
+### Build from source
 
-Aplikacija uporablja izbrani FM VFO oziroma pomnilniški kanal. Pri sprejemu
-odpira zvočnik na podlagi zaznave nosilca (squelch). Sprejemno filtriranje
-CTCSS/DCS v aplikaciji ni vključeno. Pri oddaji
-uporablja nastavljene oddajne kode in moč VFO-ja ter preverja dovoljenje
-za oddajo prek API-ja firmwarea in nastavitev BCL. Obe postaji morata za
-razumljiv govor uporabiti isto frekvenco inverzije.
-
-## Prevajanje
+Install Python 3 and either the ARM GNU Toolchain (`arm-none-eabi-gcc` and `arm-none-eabi-objcopy`) or Clang with `arm-none-eabi` target support. Keep the shared `sdk/` directory alongside the app folders. From the repository root, run the script for the app you want to build.
 
 ```bash
-./build.sh
+./F4HWN-scrambler/build.sh
+./F4HWN-roger-beep/build.sh
 ```
 
-Potrebna sta Python 3 in ARM GNU Toolchain (`arm-none-eabi-gcc`,
-`arm-none-eabi-objcopy`) ali Clang s podporo cilju `arm-none-eabi`.
-Skripta sestavi `Scrambler.app` v mapi projekta. Priloženi binarni datoteki
-ustreza gradnja z Apple Clang. Skripta preveri vstopno točko in odsotnost
-relokacij pri gradnji s Clangom. Uradni pakirnik doda glavo FAP1 in CRC32.
+Each script writes the `.app` file to its own app folder. Both apps use overlay ABI 1, API level 4 and BEAM2. Software checks have passed. Testing on a physical UV-K1 is still pending.
 
-Mapa `sdk/` vsebuje nespremenjene datoteke iz
-[uradnega projekta F4HWN, oznaka v7.0.0](https://github.com/armel/uv-k1-k5v3-firmware-custom/releases/tag/v7.0.0).
-Linkerska skripta sledi predlogi aplikacije Resistor iz iste oznake.
-Aplikacija uporablja ABI 1, API 4, zahtevano zmožnost BEAM2 za branje VFO-ja
-in naslov prekrivnega pomnilnika `0x20000280`.
+### License and credits
 
-Preizkus z nadomestnim API-jem je preveril vseh 63 nastavitev, OFF, prehod
-čez mejo območja, uporabo PTT ter zavrnitev oddaje pri blokadi in zunaj
-načina FM ter preklop med merilnikoma. Preizkus na fizičnem UV-K1 in medsebojna združljivost z IJV
-še nista potrjena.
+The repository includes the [Apache License 2.0](LICENSE). The shared SDK headers and packer come from [F4HWN v7.0.0 by Armel F4HWN and contributors](https://github.com/armel/uv-k1-k5v3-firmware-custom/releases/tag/v7.0.0). The linker script is adapted from the upstream Resistor app.
+
+## Slovenščina
+
+| Aplikacija | Funkcije | Prenos |
+| --- | --- | --- |
+| [F4HWN Scrambler](F4HWN-scrambler/) | Nastavljiva zvočna inverzija, S-meter pri sprejemu in merilnik mikrofona pri oddaji | [Scrambler.app](F4HWN-scrambler/Scrambler.app?raw=true) |
+| [F4HWN Roger Beep](F4HWN-roger-beep/) | Devet zaključnih tonov, predposlušanje, S-meter pri sprejemu in merilnik mikrofona pri oddaji | [RogerBeep.app](F4HWN-roger-beep/RogerBeep.app?raw=true) |
+
+### Namestitev in zagon
+
+1. Prenesi datoteko `.app` iz tabele.
+2. Postajo priklopi v običajnem načinu delovanja in odpri [UV Studio → Apps](https://armel.github.io/uvstudio/#apps). Datoteko namesti kot lokalno aplikacijo.
+3. Na postaji izberi FM-kanal ali VFO, pritisni **F + 7**, izberi aplikacijo in pritisni **MENU**.
+
+### Prevajanje izvorne kode
+
+Namesti Python 3 in ARM GNU Toolchain (`arm-none-eabi-gcc` in `arm-none-eabi-objcopy`) ali Clang s podporo cilju `arm-none-eabi`. Skupna mapa `sdk/` naj bo poleg map z aplikacijama. Iz korena repozitorija zaženi skripto za aplikacijo, ki jo želiš prevesti.
+
+```bash
+./F4HWN-scrambler/build.sh
+./F4HWN-roger-beep/build.sh
+```
+
+Vsaka skripta ustvari datoteko `.app` v mapi ustrezne aplikacije. Obe uporabljata overlay ABI 1, API 4 in BEAM2. Programski preizkusi so uspešno opravljeni. Preizkus na fizičnem UV-K1 še ni opravljen.
+
+### Licenca in zasluge
+
+Repozitorij vključuje [licenco Apache 2.0](LICENSE). Skupne glave SDK in pakirnik izvirajo iz [projekta F4HWN v7.0.0 avtorja Armela F4HWN in sodelavcev](https://github.com/armel/uv-k1-k5v3-firmware-custom/releases/tag/v7.0.0). Povezovalna skripta je prilagojena iz aplikacije Resistor.
